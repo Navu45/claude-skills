@@ -1,0 +1,209 @@
+[
+ {
+  "id": "meaning-ev-q2",
+  "kind": "meaning",
+  "question": 2,
+  "concepts": [
+   "c-ev-meaning"
+  ],
+  "difficulty": 2,
+  "est_minutes": 3,
+  "statement": "Why compute an expected value instead of looking at the win rate? Options: `size` (wins and losses differ in size), `speed`, `habit`.",
+  "parts": [
+   {
+    "id": "a",
+    "ask": "Which reason?",
+    "format": "choice",
+    "check": {
+     "type": "choice",
+     "options": [
+      "size",
+      "speed",
+      "habit"
+     ],
+     "expected": "size"
+    },
+    "self_test": {
+     "value": "size"
+    }
+   }
+  ],
+  "solution_summary": "`size`: a 40% win rate can pay if wins are big.",
+  "verified": {
+   "status": "pass",
+   "method": "conceptual",
+   "errors": []
+  }
+ },
+ {
+  "id": "meaning-ev-q5",
+  "kind": "meaning",
+  "question": 5,
+  "concepts": [
+   "c-ev-meaning"
+  ],
+  "difficulty": 2,
+  "est_minutes": 3,
+  "statement": "Which number decides whether a trade is worth taking? Options: `ev` (expected value after costs), `winrate`, `maxwin`.",
+  "parts": [
+   {
+    "id": "a",
+    "ask": "Which number?",
+    "format": "choice",
+    "check": {
+     "type": "choice",
+     "options": [
+      "ev",
+      "winrate",
+      "maxwin"
+     ],
+     "expected": "ev"
+    },
+    "self_test": {
+     "value": "ev"
+    }
+   }
+  ],
+  "solution_summary": "`ev`.",
+  "verified": {
+   "status": "pass",
+   "method": "conceptual",
+   "errors": []
+  }
+ },
+ {
+  "id": "meaning-ev-q6",
+  "kind": "meaning",
+  "question": 6,
+  "concepts": [
+   "c-ev-meaning"
+  ],
+  "difficulty": 3,
+  "est_minutes": 4,
+  "statement": "When does a positive expected value mislead you?",
+  "parts": [
+   {
+    "id": "a",
+    "ask": "Two situations",
+    "format": "judge",
+    "check": {
+     "type": "judge",
+     "rubric": [
+      {
+       "id": "r1",
+       "aspect": "sample size",
+       "point": "estimated from too few trades"
+      },
+      {
+       "id": "r2",
+       "aspect": "costs",
+       "point": "costs or slippage left out"
+      }
+     ]
+    },
+    "self_test": {
+     "hits": [
+      "r1",
+      "r2"
+     ]
+    }
+   }
+  ],
+  "solution_summary": "Small samples and missing costs.",
+  "verified": {
+   "status": "pass",
+   "method": "conceptual",
+   "errors": []
+  }
+ },
+ {
+  "id": "review-block-0-coin",
+  "kind": "review",
+  "block": 0,
+  "concepts": [
+   "c-ev"
+  ],
+  "difficulty": 3,
+  "est_minutes": 8,
+  "case": "a coin bet you have not seen",
+  "statement": "A bet pays $3R$ with probability $0.3$, loses $1R$ otherwise, costs $0.1R$. Judge it.",
+  "parts": [
+   {
+    "id": "a",
+    "ask": "Worth taking?",
+    "format": "bool",
+    "check": {
+     "type": "bool",
+     "expected": true
+    },
+    "self_test": {
+     "value": true
+    }
+   },
+   {
+    "id": "b",
+    "ask": "How sure are you after 20 bets?",
+    "format": "judge",
+    "check": {
+     "type": "judge",
+     "rubric": [
+      {
+       "id": "r1",
+       "aspect": "noise",
+       "point": "20 bets is mostly noise"
+      },
+      {
+       "id": "r2",
+       "aspect": "what decides",
+       "point": "the spread of R per bet against E"
+      }
+     ]
+    },
+    "self_test": {
+     "hits": [
+      "r1",
+      "r2"
+     ]
+    }
+   }
+  ],
+  "solution_summary": "$E = 0.9 - 0.7 - 0.1 = 0.1R > 0$; 20 bets cannot show it.",
+  "verified": {
+   "status": "pass",
+   "method": "E recomputed: 0.3*3-0.7-0.1=0.1",
+   "errors": []
+  }
+ },
+ {
+  "id": "review-block-1-even",
+  "kind": "review",
+  "block": 1,
+  "concepts": [
+   "c-breakeven"
+  ],
+  "difficulty": 3,
+  "est_minutes": 8,
+  "case": "a 2R bet",
+  "statement": "A bet pays $2R$, loses $1R$, costs $0.2R$; your win rate is 38%. Judge it.",
+  "parts": [
+   {
+    "id": "a",
+    "ask": "Above break-even?",
+    "format": "bool",
+    "check": {
+     "type": "bool",
+     "expected": false
+    },
+    "self_test": {
+     "value": false
+    }
+   }
+  ],
+  "solution_summary": "Break-even $1.2/3 = 40\\% > 38\\%$: no.",
+  "verified": {
+   "status": "pass",
+   "method": "(1+0.2)/3=0.4",
+   "errors": []
+  }
+ }
+]

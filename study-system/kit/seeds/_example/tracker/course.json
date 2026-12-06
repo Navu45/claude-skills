@@ -1,0 +1,153 @@
+{
+ "course": "example",
+ "title": "Example course (template for new courses): expected value of a trade",
+ "exam": "none: this seed shows the shape of a course for setting-up-course and the kit tests",
+ "blocks": {
+  "0": "Expected value",
+  "1": "Break-even"
+ },
+ "diagnostic": [
+  "ev-trade"
+ ],
+ "diagnostic_what": "one quick expected-value task",
+ "capstones": [
+  {
+   "id": "cap-own-bet",
+   "after_block": 1,
+   "title": "Your own bet",
+   "brief": "Pick a repeated bet you know. Hints only.",
+   "steps": [
+    {
+     "id": "s1",
+     "ask": "Describe your bet: payoff, loss, costs.",
+     "rubric": [
+      {
+       "id": "r1",
+       "aspect": "payoff",
+       "point": "win and loss sizes"
+      },
+      {
+       "id": "r2",
+       "aspect": "costs",
+       "point": "costs per bet"
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "ask": "Is it worth taking? Judge it with numbers.",
+     "rubric": [
+      {
+       "id": "r1",
+       "aspect": "the number",
+       "point": "expected value after costs"
+      },
+      {
+       "id": "r2",
+       "aspect": "how sure",
+       "point": "how many bets until the edge would show"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "concepts": [
+  {
+   "id": "c-ev",
+   "title": "Expected value per trade",
+   "block": 0,
+   "prereqs": [],
+   "drills": [
+    "ev-trade"
+   ],
+   "note": "example/concepts/c-ev.md",
+   "goal": "compute the expected value of a trade in $R$, after costs",
+   "pointers": "[Expected value](https://en.wikipedia.org/wiki/Expected_value)",
+   "relations": {
+    "instead": "the median outcome (ignores the size of rare wins)"
+   },
+   "judging": [
+    {
+     "q": "Is this trade worth its risk?",
+     "decides": "$E > 0$ after costs"
+    },
+    {
+     "q": "How does it mislead?",
+     "decides": "a small sample: $E$ from 20 trades is mostly noise"
+    }
+   ],
+   "twists": [
+    {
+     "id": "tw-ev-breakeven",
+     "applies_to": [
+      "ev-trade"
+     ],
+     "change": "The examiner keeps the payoff and cost but asks for the lowest win rate at which the trade is still worth taking.",
+     "tip": "Set $E = 0$ and solve for $p$: $p^* = \\frac{1 + c}{W + 1}$. Check: at $p^*$ the expected value is exactly zero.",
+     "pointer": "[Expected value](https://en.wikipedia.org/wiki/Expected_value)",
+     "task": {
+      "gen": "breakeven",
+      "level": 2,
+      "same_data": true,
+      "concept": "c-breakeven"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c-ev-meaning",
+   "title": "Expected value: what it means",
+   "block": 0,
+   "prereqs": [
+    "c-ev"
+   ],
+   "drills": [],
+   "note": "example/concepts/c-ev-meaning.md",
+   "goal": "say what a positive $E$ does and does not promise",
+   "pointers": "[Expected value](https://en.wikipedia.org/wiki/Expected_value)",
+   "stage": "interpret",
+   "of": "c-ev",
+   "relations": {
+    "instead": "a full distribution of outcomes"
+   },
+   "judging": [
+    {
+     "q": "Does $E > 0$ mean you will profit?",
+     "decides": "only on average over many trades"
+    },
+    {
+     "q": "When does it lie?",
+     "decides": "when the win rate was estimated on the same data"
+    }
+   ]
+  },
+  {
+   "id": "c-breakeven",
+   "title": "Break-even win rate",
+   "block": 1,
+   "prereqs": [
+    "c-ev"
+   ],
+   "drills": [
+    "breakeven"
+   ],
+   "note": "example/concepts/c-breakeven.md",
+   "goal": "find the win rate above which a trade is worth taking",
+   "pointers": "[Expected value](https://en.wikipedia.org/wiki/Expected_value)",
+   "relations": {
+    "instead": "comparing $E$ directly"
+   },
+   "judging": [
+    {
+     "q": "Is the win rate high enough?",
+     "decides": "above $(1 + c)/(W + 1)$"
+    },
+    {
+     "q": "How does it fail?",
+     "decides": "costs left out make the bar look lower"
+    }
+   ]
+  }
+ ]
+}

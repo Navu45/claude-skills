@@ -1,0 +1,51 @@
+# Every number the loop uses. Changes need the learner's approval
+# (tracker.py config-set ... --approved) and are logged in _changelog.md.
+session:
+  max_minutes: 45
+  max_tasks: 5
+  idle_gap_min: 10            # active time: a pause between two steps counts at most this many minutes toward max_minutes
+  attempt_window_min: {drill: 3, exam: 10}   # no help before this, unless "stuck" (then rung 1 only)
+  retries_after_wrong: 1
+hints:
+  rung1_max_words: 30
+  rung2_max_words: 150
+notes:
+  max_new_per_session: 3
+  core_max_words: 80
+  flag_empty_core_after_days: 7
+reviews:
+  desired_retention: 0.88
+  morning_tasks: 3
+playbook:
+  max_active_per_skill: 25
+  max_new_per_week: 3
+  probation_sessions: 2
+  retire_unused_weeks: 4
+maintenance:
+  every_days: 7
+  min_sessions: 3
+twists:
+  tip_max_words: 45          # the 'what you'd need' line after a solved task (a formula counts as one word)
+  change_max_words: 30       # the 'how the examiner changes it' line
+  max_followup_tasks: 2      # twist follow-up tasks per session
+  repeat_after_days: 14      # a twist already shown can come back after this gap
+model:                       # task difficulty is the prior (1-5, set at setup); capability per concept is the posterior
+  discrimination: 1.5        # P(solve) = sigmoid(1.5 * (capability_logit - (difficulty - 3)))
+  prior_sd: 1.5              # how unsure a fresh concept starts
+  drift_per_day: 0.02        # uncertainty added per day without practice (forgetting)
+  drift_per_attempt: 0.1     # uncertainty added per attempt (the learner improves while practising)
+  prior_from_prereqs: 0.3    # a new concept starts at 0.3 x its prerequisites' capability
+  max_open_concepts: 3       # concepts being learned at once; the next opens when one is mastered
+  block_new_tasks: 2         # a newly opened concept gets its first 2 tasks in a row
+  target_p: 0.75             # serve items the learner should solve about 3 times in 4
+  too_easy_p: 0.92           # never serve an item above this (unless every item is)
+  exam_min_p: 0.55           # an exam task wins over drills from this P up
+  mastered_p: 0.8            # mastered = P(hardest drill type) >= this ...
+  mastered_max_sd: 1.0       # ... with uncertainty <= this ...
+  mastered_min_obs: 2        # ... after at least this many attempts
+  skip_review_p: 0.95        # a due review is skipped (rescheduled as Easy) above this P(hardest)
+  skip_review_max_sd: 0.8
+  fast_fraction: 0.4         # solved unaided in <= 40% of the expected time (min 1 minute) counts as easy
+  fast_floor_min: 1.0
+  ask_felt_per_session: 1    # at most one optional "easy / ok / hard?" per session
+  difficulty_overrides: {}   # e.g. {"vec-angle:L2": 2.5}: approved corrections of a prior

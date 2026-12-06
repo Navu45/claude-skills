@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""PreToolUse hook for Edit/Write: the implementer writes only inside the contract's scope.write;
+every role may write its own stage files in the task folder; nobody edits contract.yaml.
+Fails closed: any error is a deny."""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from orch import util  # noqa: E402
+from orch.verify import in_scope  # noqa: E402
+
+
+def decide(task_id, role, tool_input):
+    path = tool_input.get("file_path") or tool_input.get("notebook_path")
+    if not path:
+        return "no file path in the tool call"
+    p = Path(path).expanduser().resolve()
+    work = util.work_dir(task_id).resolve()
+    if p == work / "contract.yaml":
+        return "contract.yaml is read-only to sessions"
+    if work in p.parents:
+        return None
+    task = util.load_task(util.task_state_dir(task_id))
+    mount = Path(task.mount).resolve()
+    if role != "implementer":
+        return f"{role} is read-only outside its task folder"
+    if mount not in p.parents:
+        return f"{p} is outside the mount"
+    rel = str(p.relative_to(mount))
+    if not in_scope(rel, (util.contract(task).get("scope") or {}).get("write")):
+        return f"{rel} is outside scope.write; report blocked with blocker: denial if you need it"
+    return None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task", required=True)
+    ap.add_argument("--role", required=True)
+    a = ap.parse_args()
+    try:
+        data = json.load(sys.stdin)
+        why = decide(a.task, a.role, data.get("tool_input") or {})
+    except Exception as e:  # noqa: BLE001
+        why = f"scope_guard error: {e}"
+    if why:
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse",
+                                                 "permissionDecision": "deny", "permissionDecisionReason": why}}))
+
+
+if __name__ == "__main__":
+    main()

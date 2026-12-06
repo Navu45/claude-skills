@@ -1,0 +1,6 @@
+plan_revisions: 2        # revise at the plan gate at most this many times
+replans: 2               # implementer blocked by a denial -> planner revises the plan
+fix_rounds: 2            # verify failed -> implementer fixes
+review_rounds: 2         # reviewer asked for changes -> implementer fixes
+planners_per_branch: 2   # orch new refuses more tasks still planning on one branch
+stall_minutes: 30        # a running stage older than this gets one notification

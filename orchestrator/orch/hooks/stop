@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Stop hook: a stage may end only after writing its stage file. If the file is missing, block the
+stop once with an instruction; otherwise run `orch advance <task>` detached and return at once."""
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from orch import util  # noqa: E402
+
+PREFIX = {"planner": ("plan", "replan"), "implementer": ("impl",), "reviewer": ("review",)}
+
+
+def current_stage(task_id, role):
+    steps = util.task_state_dir(task_id) / "steps"
+    open_ = []
+    for p in steps.glob("*.start.json"):
+        name = p.name[: -len(".start.json")]
+        if name.split("-")[0] in PREFIX.get(role, ()) and not (steps / f"{name}.done.json").exists():
+            open_.append((util.read_json(p)["seq"], name))
+    return max(open_)[1] if open_ else None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task", required=True)
+    ap.add_argument("--role", required=True)
+    a = ap.parse_args()
+    try:
+        data = json.load(sys.stdin)
+    except Exception:  # noqa: BLE001
+        data = {}
+    try:
+        stage = current_stage(a.task, a.role)
+        if stage:
+            fm = util.front_matter(util.work_dir(a.task) / f"{stage}.md")
+            if not (fm and fm.get("status")) and not data.get("stop_hook_active"):
+                print(json.dumps({"decision": "block", "reason":
+                    f"Before stopping, write ./{stage}.md with front matter: status (complete | blocked | failed), "
+                    "summary, and question or detail when blocked. See your role instructions."}))
+                return
+    except Exception as e:  # noqa: BLE001  fail closed: never let a session end silently on a hook bug
+        if not data.get("stop_hook_active"):
+            print(json.dumps({"decision": "block", "reason": f"stop hook error ({e}); write your stage file"}))
+            return
+    orch = Path(__file__).resolve().parent.parent / "bin" / "orch"
+    subprocess.Popen([sys.executable, str(orch), "advance", a.task], start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=os.environ.copy())
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,5 @@
+default_mode: dontAsk
+sandbox: true
+deny: [SendMessage, ListAgents, "Bash(git *)", "Bash(claude *)"]
+deny_read_home: [~/.claude/projects, ~/.claude/jobs]
+allow: ["Bash(orch-worker run *)", "Bash(orch-worker git *)"]

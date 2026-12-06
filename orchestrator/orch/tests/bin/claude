@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""A fake `claude` for the tests. It appends every invocation to calls.jsonl, prints a session id
+for --bg, answers `agents --json --all` from what it launched, and on each launch does what the
+scenario says: applies edits inside the mount and writes the stage file (or nothing, to stand for a
+session still running or dead)."""
+import json
+import os
+import sys
+from pathlib import Path
+
+import yaml
+
+FAKE = Path(os.environ["FAKE_DIR"])
+SESSIONS = FAKE / "sessions.json"
+
+
+def load():
+    return json.loads(SESSIONS.read_text()) if SESSIONS.exists() else []
+
+
+def save(s):
+    SESSIONS.write_text(json.dumps(s, indent=1))
+
+
+def log(rec):
+    with open(FAKE / "calls.jsonl", "a") as f:
+        f.write(json.dumps(rec) + "\n")
+
+
+def opt(argv, flag):
+    return argv[argv.index(flag) + 1] if flag in argv else None
+
+
+def pick(scenario, step, count):
+    steps = scenario.get("steps", {})
+    spec = steps.get(step)
+    if spec is None:
+        spec = steps.get(step.split("-")[0] + "-*" if "-" in step else step + "-*")
+    if spec is None:
+        spec = steps.get(step.rstrip("0123456789").rstrip("-") + "-*")
+    if isinstance(spec, list):
+        spec = spec[min(count, len(spec) - 1)]
+    return spec or {}
+
+
+def main(argv):
+    if argv[:1] == ["--version"]:
+        print("fake-claude 0.0")
+        return
+    if argv[:1] == ["agents"]:
+        print(json.dumps(load()))
+        return
+    if argv[:1] == ["stop"]:
+        s = load()
+        for a in s:
+            if a["id"] == argv[1]:
+                a["state"] = "stopped"
+        save(s)
+        log({"kind": "stop", "sid": argv[1]})
+        return
+    if "--bg" not in argv:
+        sys.exit("fake claude: unsupported call " + " ".join(argv))
+    name, resume = opt(argv, "--name"), opt(argv, "--resume")
+    task, step = name.split(" · ", 1)
+    sessions = load()
+    if resume:
+        sid = resume
+        rec = next(a for a in sessions if a["id"] == sid)
+        rec["name"] = name
+    else:
+        sid = f"s{len(sessions) + 1}"
+        rec = {"id": sid, "name": name, "state": "running"}
+        sessions.append(rec)
+    calls = [json.loads(l) for l in (FAKE / "calls.jsonl").read_text().splitlines()] \
+        if (FAKE / "calls.jsonl").exists() else []
+    count = sum(1 for c in calls if c.get("step") == step)
+    log({"kind": "resume" if resume else "dispatch", "sid": sid, "name": name, "step": step, "task": task,
+         "cwd": os.getcwd(), "model": opt(argv, "--model"), "settings": opt(argv, "--settings"),
+         "prompt": argv[-1]})
+    scenario = yaml.safe_load((FAKE / "scenario.yaml").read_text()) or {}
+    spec = pick(scenario, step, count)
+    mounts = json.loads(os.environ["FAKE_MOUNTS"])
+    mount = Path(mounts[task.split("-", 1)[0]])
+    for e in spec.get("edits", []):
+        p = mount / e["path"]
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with open(p, "a" if e.get("append") else "w") as f:
+            f.write(e.get("content", ""))
+    if spec.get("commit_md"):
+        Path("commit.md").write_text(spec["commit_md"])
+    if "stage" in spec and spec["stage"] is not None:
+        body = spec.get("body", "")
+        Path(f"{step}.md").write_text("---\n" + yaml.safe_dump(spec["stage"], sort_keys=False) + "---\n" + body)
+        rec["state"] = "idle"
+    else:
+        rec["state"] = spec.get("state", "running")
+    save(sessions)
+    print(sid)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

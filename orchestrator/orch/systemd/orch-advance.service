@@ -1,0 +1,7 @@
+[Unit]
+Description=orch: advance every task (safety net for missed hooks, sleep and dead sessions)
+
+[Service]
+Type=oneshot
+Environment=ORCH_HOME=%h/orchestra
+ExecStart=%h/src/orchestra/orch/bin/orch advance --all

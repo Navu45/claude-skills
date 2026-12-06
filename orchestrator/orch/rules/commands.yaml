@@ -1,0 +1,13 @@
+# The literal command templates. A token that is exactly "{add_dirs}" expands to --add-dir pairs.
+# Check every flag against your Claude Code version with `orch doctor` before the first real task.
+dispatch: [claude, --bg, --name, "{session_name}", --model, "{model}", --settings, "{settings}",
+           --append-system-prompt, "{role_prompt}", "{add_dirs}", "{prompt}"]
+resume:   [claude, --resume, "{session}", --bg, --name, "{session_name}", "{prompt}"]
+agents:   [claude, agents, --json, --all]
+stop:     [claude, stop, "{session}"]
+notify:   [notify-send, "orch · {task}", "{message}"]
+add_dir_flag: --add-dir
+# prefix for `orch-worker run`: the sandbox worker-written code runs under. Empty = no sandbox.
+# Example with bubblewrap:
+#   [bwrap, --ro-bind, /, /, --bind, "{mount}", "{mount}", --dev, /dev, --proc, /proc, --tmpfs, /tmp, --unshare-net]
+sandbox: []

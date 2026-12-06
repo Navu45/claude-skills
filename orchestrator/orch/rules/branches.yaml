@@ -1,0 +1,11 @@
+# One key per checkout. The task id prefix names the key: alpha-cache-layer runs on alpha.
+alpha:
+  mount: ~/repo-alpha          # a clone or worktree pinned to this branch
+  branch: feature-alpha
+  subpath: src/alpha           # the project sessions work in
+  deps: [libs/common]          # read-only directories every task gets
+beta:
+  mount: ~/repo-beta
+  branch: feature-beta
+  subpath: src/beta
+  deps: [libs/common]

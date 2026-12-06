@@ -1,0 +1,4 @@
+# per role: model, permission profile, role instructions, stage file prefix
+planner:     {model: opus,   profile: planner,     role_file: planner.md}
+implementer: {model: sonnet, profile: implementer, role_file: implementer.md}
+reviewer:    {model: opus,   profile: reviewer,    role_file: reviewer.md}
